@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Abdalla Videos</title>
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#1a2940;--line:#2c3b52;--text:#f5f7fb;--muted:#aab7c9;--gold:#f5c451;--green:#28b879}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:#263750;color:white;font-weight:650;cursor:pointer}button.primary{background:linear-gradient(135deg,#e7b844,#b77c1e);color:#17130a}button.danger{background:#702e3c}button:disabled{opacity:.45}.app{max-width:1100px;margin:auto;min-height:100vh}.top{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1220ed;z-index:5;backdrop-filter:blur(12px)}.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px}.brand img{width:38px;height:38px;object-fit:contain;border-radius:10px;background:#fff}.top small{display:block;color:var(--muted);font-size:11px;font-weight:500}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;padding:14px}.preview-wrap{background:#05080e;border:1px solid var(--line);border-radius:18px;overflow:hidden}.screen{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at center,#27364b,#070b12 70%);display:grid;place-items:center;overflow:hidden}.screen canvas{width:100%;height:100%;object-fit:contain}.empty{position:absolute;text-align:center;color:#bdc8d8;padding:20px}.empty b{display:block;font-size:20px;margin-bottom:5px}.badge{position:absolute;right:12px;top:12px;display:flex;gap:7px;align-items:center;background:#07101bdc;border:1px solid #ffffff40;padding:7px 10px;border-radius:10px;max-width:75%;font-size:12px;font-weight:800}.badge img{width:26px;height:26px;object-fit:contain;border-radius:5px;background:#fff}.lower{position:absolute;left:4%;right:4%;bottom:5%;display:grid;gap:4px}.lower div{width:max-content;max-width:100%;padding:7px 12px;border-radius:5px;font-weight:750;box-shadow:0 2px 8px #0008;overflow-wrap:anywhere}.lower .nm{background:#f3c64f;color:#17130a}.lower .org{background:#167b52;color:white}.lower .contact{background:#f2f4f7;color:#142235}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px}.progress{height:5px;background:#27364b;margin:0 12px 10px;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--gold);width:0}.side{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;align-self:start}.side h3{margin:0 0 10px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field textarea{width:100%;background:#0b1422;color:white;border:1px solid var(--line);border-radius:10px;padding:10px}.field textarea{min-height:64px;resize:vertical}.drawer{position:fixed;inset:0;z-index:10;display:none}.drawer.open{display:block}.shade{position:absolute;inset:0;background:#0009}.drawerbox{position:absolute;left:0;top:0;bottom:0;width:min(340px,88vw);background:#111d2e;padding:18px;overflow:auto;box-shadow:10px 0 35px #0008}.drawerbox h2{margin:5px 0 20px}.menu{display:grid;gap:8px}.menu button{text-align:left;background:#1d2c43}.menu button span{color:#aebdd0;font-size:12px;display:block;font-weight:400;margin-top:3px}.timeline{padding:0 14px 20px}.timeline h3{margin:8px 0}.clip{display:flex;gap:9px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px;margin:7px 0}.thumb{width:52px;height:42px;background:#263750;border-radius:7px;display:grid;place-items:center;overflow:hidden;flex-shrink:0}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}.clipinfo{min-width:0;flex:1}.clipinfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clipinfo small{color:var(--muted)}.clip button{padding:7px 9px;font-size:12px}.clip.active{border-color:var(--gold)}.notice{color:var(--muted);font-size:12px;line-height:1.5;padding:0 14px 16px}.social{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 12px}.social button{font-size:12px;padding:8px 10px}.hidden{display:none!important}.fileinput{display:none}.status{font-size:12px;color:#c8d4e4;padding:0 12px 8px}.wide{width:100%}
+@media(max-width:760px){.workspace{grid-template-columns:1fr;padding:9px}.side{display:none}.top{padding:10px}.brand{font-size:17px}.timeline{padding:0 10px 18px}.clip{gap:6px}.clip button{padding:7px}.screen{aspect-ratio:16/9}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><button id="openDrawer" aria-label="Open menu">☰</button><div class="brand"><img src="logo.png" alt="Logo" onerror="this.style.display='none'"><div>Abdalla Videos<small>Mobile video studio</small></div></div><button class="primary" id="addTop">＋ Add media</button></header>
+<main>
+<div class="workspace">
+<section>
+<div class="preview-wrap">
+<div class="screen" id="screen"><canvas id="stage" width="1280" height="720"></canvas><div class="empty" id="empty"><b>Your preview is ready</b>Add videos, pictures or audio to begin.</div><div class="badge" id="badge"><img src="logo.png" alt=""><span id="badgeText">Abdalla Videos</span></div><div class="lower" id="lower"><div class="nm" id="nmText">Sheikh Abdalla Uzairu Ssembatya</div><div class="org" id="orgText">🇺🇬 Al Ummah Islamic Daawa Association Uganda</div><div class="contact" id="contactText">+256 731 797 444</div></div></div>
+<div class="progress"><span id="progress"></span></div>
+<div class="controls"><button id="playBtn" class="primary">▶ Play</button><button id="stopBtn">■ Stop</button><button id="muteBtn">🔊 Clip audio: On</button><span id="clock" style="margin-left:auto;color:#bdc8d8;font-size:12px">00:00</span></div>
+<div class="social"><button id="ytBtn">▶ YouTube Subscribe</button><button id="ttLike">♥ TikTok Like</button><button id="ttShare">↗ TikTok Share</button></div>
+<div class="status" id="status">Ready. Add media to create your sequence.</div>
+</div>
+<div class="timeline"><h3>Media timeline <small id="count" style="color:#aab7c9;font-weight:400">0 clips</small></h3><div id="clips"></div></div>
+</section>
+<aside class="side"><h3>Quick settings</h3><div class="field"><label>Badge / channel name</label><input id="badgeInput" value="Abdalla Videos"></div><div class="field"><label>Organization</label><input id="orgInput" value="Al Ummah Islamic Daawa Association Uganda"></div><button class="wide" id="applySettings">Apply changes</button><p class="notice">Place your own <b>logo.png</b> in the same folder as this HTML file. It will be used as the app icon and video badge.</p></aside>
+</div>
+</main>
+<div class="notice">Tip: arrange clips in the order you want. A short fade-through-black transition is used between items in the preview/export. Audio items play over a simple title card.</div>
+</div>
+<div class="drawer" id="drawer"><div class="shade" id="closeShade"></div><nav class="drawerbox"><h2>Abdalla Videos</h2><div class="menu">
+<button id="menuAdd">＋ Add media <span>Choose videos, pictures and audio files</span></button>
+<button id="menuLower">✎ Edit lower third messages <span>Name, organization and contact</span></button>
+<button id="menuSave">⬇ Save video <span>Export the current sequence as a video</span></button>
+<button id="menuBadge">◈ Customize badge <span>Change badge and organization name</span></button>
+<button id="menuHelp">ⓘ Help / APK notes <span>How to install and build this app</span></button>
+</div><p class="notice">Your media stays on your device. This page works offline after it is saved locally; export support depends on your browser.</p><button id="closeDrawer" class="wide">Close menu</button></nav></div>
+<input class="fileinput" id="files" type="file" accept="video/*,image/*,audio/*" multiple>
+<input class="fileinput" id="logoFile" type="file" accept="image/*">
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let items=[],current=0,playing=false,timer=null,startAt=0,elapsed=0,raf=null,muted=false,exporting=false,fadeOpacity=0;
+const canvas=$('stage'),ctx=canvas.getContext('2d');
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function duration(item){return item.type==='image'?5:(Number(item.duration)||10)}
+function total(){return items.reduce((a,x)=>a+duration(x),0)}
+function closeDrawer(){$('drawer').classList.remove('open')}
+function openDrawer(){$('drawer').classList.add('open')}
+$('openDrawer').onclick=openDrawer;$('closeDrawer').onclick=closeDrawer;$('closeShade').onclick=closeDrawer;
+function addFiles(files){[...files].forEach(file=>{let type=file.type.startsWith('video/')?'video':file.type.startsWith('image/')?'image':file.type.startsWith('audio/')?'audio':null;if(!type)return;let url=URL.createObjectURL(file),obj={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),file,url,type,name:file.name,duration:type==='image'?5:10,muted:false,el:null};if(type==='video'){let v=document.createElement('video');v.src=url;v.preload='metadata';v.playsInline=true;v.muted=true;v.onloadedmetadata=()=>{obj.duration=Math.max(1,v.duration||10);renderList()};obj.el=v}else if(type==='audio'){let a=new Audio(url);a.preload='metadata';a.onloadedmetadata=()=>{obj.duration=Math.max(1,a.duration||10);renderList()};obj.el=a}else{let im=new Image();im.src=url;obj.el=im}items.push(obj)});if(items.length){$('empty').classList.add('hidden');renderList();selectClip(Math.max(0,items.length-1));drawFrame();$('status').textContent='Added media. Press Play to preview.'} $('files').value=''}
+function renderList(){$('clips').innerHTML='';items.forEach((it,i)=>{let d=document.createElement('div');d.className='clip'+(i===current?' active':'');d.draggable=true;let thumb=document.createElement('div');thumb.className='thumb';if(it.type==='image'){let im=document.createElement('img');im.src=it.url;thumb.append(im)}else thumb.textContent=it.type==='video'?'▶ VIDEO':'♫ AUDIO';let info=document.createElement('div');info.className='clipinfo';let b=document.createElement('b');b.textContent=it.name;let sm=document.createElement('small');sm.textContent=it.type.toUpperCase()+' · '+fmt(duration(it))+(it.type==='video'?(it.muted?' · muted':' · audio on'):'');info.append(b,sm);let pick=document.createElement('button');pick.textContent='Edit';pick.onclick=()=>selectClip(i);let del=document.createElement('button');del.textContent='✕';del.className='danger';del.onclick=()=>removeClip(i);d.append(thumb,info,pick,del);d.onclick=e=>{if(e.target===d||e.target===thumb||e.target===info)selectClip(i)};d.ondragstart=e=>e.dataTransfer.setData('text/plain',i);d.ondragover=e=>e.preventDefault();d.ondrop=e=>{e.preventDefault();let from=+e.dataTransfer.getData('text/plain'),to=i;if(from===to||!Number.isFinite(from))return;let [x]=items.splice(from,1);items.splice(to,0,x);current=to;renderList();drawFrame()};$('clips').append(d)});$('count').textContent=items.length+' clips';$('muteBtn').disabled=!items.length;$('menuSave').disabled=!items.length}
+function selectClip(i){if(!items.length)return;current=Math.max(0,Math.min(items.length-1,i));renderList();drawFrame();$('muteBtn').textContent=items[current].type==='video'?(items[current].muted?'🔇 Clip audio: Off':'🔊 Clip audio: On'):'♫ Audio is separate'}
+function removeClip(i){let x=items.splice(i,1)[0];if(x){if(x.el&&x.el.pause)x.el.pause();URL.revokeObjectURL(x.url)}current=Math.max(0,Math.min(current,items.length-1));renderList();$('empty').classList.toggle('hidden',items.length>0);drawFrame()}
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()}
+function drawTextOverlay(){let logo=$('badge').querySelector('img');ctx.save();ctx.fillStyle='#07101b';ctx.globalAlpha=.85;roundedRect(930,28,320,68,13);ctx.globalAlpha=1;try{if(logo.complete&&logo.naturalWidth)ctx.drawImage(logo,946,40,42,42)}catch(e){}ctx.fillStyle='white';ctx.font='bold 22px system-ui';ctx.fillText($('badgeText').textContent,1000,70,240);
+let lines=[[$('nmText').textContent,'#f3c64f','#17130a'],[$('orgText').textContent,'#167b52','#fff'],[$('contactText').textContent,'#f2f4f7','#142235']];let y=590;lines.forEach(([t,bg,fg])=>{ctx.font='bold 25px system-ui';let w=Math.min(1120,ctx.measureText(t).width+34);ctx.fillStyle=bg;roundedRect(48,y,w,43,6);ctx.fillStyle=fg;ctx.fillText(t,64,y+30,1090);y+=50});ctx.restore()}
+function drawFrame(item=items[current]){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#101b2b';ctx.fillRect(0,0,1280,720);if(item){if(item.type==='image'&&item.el.complete){let im=item.el,scale=Math.min(1280/im.width,720/im.height),w=im.width*scale,h=im.height*scale;ctx.drawImage(im,(1280-w)/2,(720-h)/2,w,h)}else if(item.type==='video'){try{let v=item.el;if(v.readyState>=2){let s=Math.min(1280/v.videoWidth,720/v.videoHeight),w=v.videoWidth*s,h=v.videoHeight*s;ctx.drawImage(v,(1280-w)/2,(720-h)/2,w,h)}else placeholder('Loading video…')}catch(e){placeholder('Video preview')}}else placeholder('♫  '+item.name)}else placeholder('Add media to begin');if(fadeOpacity>0){ctx.save();ctx.globalAlpha=fadeOpacity;ctx.fillStyle='#000';ctx.fillRect(0,0,1280,720);ctx.restore()}drawTextOverlay()}
+function placeholder(t){ctx.fillStyle='#d8e2ef';ctx.textAlign='center';ctx.font='bold 36px system-ui';ctx.fillText(t,640,350,1100);ctx.textAlign='left'}
+function stop(){playing=false;clearTimeout(timer);if(raf)cancelAnimationFrame(raf);items.forEach(x=>{if(x.el&&x.type==='video'){x.el.pause();x.el.currentTime=0}if(x.type==='audio'&&x.el)x.el.pause()});$('playBtn').textContent='▶ Play';$('progress').style.width='0%';elapsed=0;$('clock').textContent='00:00';drawFrame()}
+function play(){if(!items.length){$('files').click();return}if(playing){stop();return}playing=true;$('playBtn').textContent='Ⅱ Pause';startAt=performance.now()-elapsed*1000;runPlayback()}
+function findAt(t){let pos=0;for(let i=0;i<items.length;i++){let d=duration(items[i]);if(t<pos+d)return {i,local:t-pos};pos+=d}return {i:items.length-1,local:duration(items[items.length-1])}}
+function runPlayback(){if(!playing)return;let t=(performance.now()-startAt)/1000;if(t>=total()){stop();return}let found=findAt(t);if(found.i!==current){current=found.i;renderList()}let it=items[current];let remain=duration(it)-found.local;fadeOpacity=Math.max(0,1-Math.min(found.local/.45,remain/.45,1));if(it.type==='video'){if(it.el.paused){it.el.muted=it.muted;it.el.currentTime=Math.min(found.local,it.el.duration||found.local);it.el.play().catch(()=>{})} }else if(it.type==='audio'){if(it.el.paused){it.el.currentTime=Math.min(found.local,it.el.duration||found.local);it.el.play().catch(()=>{})}}else if(it.el.pause)it.el.pause();drawFrame(it);elapsed=t;$('clock').textContent=fmt(t);$('progress').style.width=(t/total()*100)+'%';raf=requestAnimationFrame(runPlayback)}
+$('playBtn').onclick=()=>{if(playing){playing=false;items.forEach(x=>x.el&&x.el.pause&&x.el.pause());$('playBtn').textContent='▶ Play';return}play()};
+$('stopBtn').onclick=stop;
+$('muteBtn').onclick=()=>{if(!items[current]||items[current].type!=='video')return;items[current].muted=!items[current].muted;items[current].el.muted=items[current].muted;selectClip(current)};
+$('addTop').onclick=$('menuAdd').onclick=()=>$('files').click();$('files').onchange=e=>addFiles(e.target.files);
+function apply(){ $('badgeText').textContent=$('badgeInput').value||'Abdalla Videos';$('orgText').textContent='🇺🇬 '+($('orgInput').value||'Al Ummah Islamic Daawa Association Uganda');drawFrame()}
+$('applySettings').onclick=apply;$('menuBadge').onclick=()=>{closeDrawer();$('badgeInput').focus()};
+$('menuLower').onclick=()=>{closeDrawer();let n=prompt('Name', $('nmText').textContent);if(n!==null)$('nmText').textContent=n;let o=prompt('Organization', $('orgText').textContent.replace(/^🇺🇬\s*/,''));if(o!==null)$('orgText').textContent='🇺🇬 '+o;let c=prompt('Contact', $('contactText').textContent);if(c!==null)$('contactText').textContent=c;drawFrame()};
+$('menuHelp').onclick=()=>{closeDrawer();alert('To use: add media, drag clips to reorder, tap Edit to select a clip, use Clip audio to mute/unmute a video, then Save video. Keep logo.png beside this HTML. For an APK, we will package this project with a WebView wrapper after uploading it to GitHub. Browser video export and APK support vary by phone.')};
+$('ytBtn').onclick=()=>{let u=prompt('Enter your YouTube channel URL');if(u)window.open(u,'_blank','noopener')};
+$('ttLike').onclick=()=>alert('TikTok Like: this is a visual call-to-action overlay. It cannot like a TikTok post automatically.');
+$('ttShare').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Abdalla Videos',text:'Watch this video'});else alert('Use your phone share menu to share the exported video.')}catch(e){}};
+async function exportVideo(){if(!items.length||exporting)return;let supported=window.MediaRecorder&&canvas.captureStream;if(!supported){alert('This browser does not support video export. Try an updated Chrome browser.');return}exporting=true;closeDrawer();stop();$('status').textContent='Preparing export…';let stream=canvas.captureStream(30),chunks=[];let mime=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';let rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});}catch(e){alert('Video export is unavailable in this browser.');exporting=false;return}rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let blob=new Blob(chunks,{type:rec.mimeType||'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Abdalla-Videos.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export finished. Check your Downloads folder.';exporting=false;stream.getTracks().forEach(t=>t.stop())};rec.start(250);let t0=performance.now(),last=-1;function frame(){let t=(performance.now()-t0)/1000;if(t>=total()){drawFrame(items[items.length-1]);rec.stop();return}let f=findAt(t);if(f.i!==last){last=f.i;current=f.i;renderList()}let item=items[f.i];let remain=duration(item)-f.local;fadeOpacity=Math.max(0,1-Math.min(f.local/.45,remain/.45,1));drawFrame(item);if(item.type==='video'){let v=item.el;if(v.readyState>=2){if(v.paused)v.play().catch(()=>{});let target=Math.min(f.local,v.duration||f.local);if(Math.abs(v.currentTime-target)>.5)v.currentTime=target}}else if(item.type==='audio'){if(item.el.paused)item.el.play().catch(()=>{});let target=Math.min(f.local,item.el.duration||f.local);if(Math.abs(item.el.currentTime-target)>.6)item.el.currentTime=target}else{items.forEach(x=>{if(x.type==='video'||x.type==='audio')x.el.pause()})}$('progress').style.width=(t/total()*100)+'%';$('clock').textContent=fmt(t);requestAnimationFrame(frame)}requestAnimationFrame(frame)}
+$('menuSave').onclick=exportVideo;
+$('menuSave').disabled=true;
+$('badge').onclick=()=>{$('badgeInput').focus()};
+$('logoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let url=URL.createObjectURL(f);document.querySelectorAll('.brand img,.badge img').forEach(im=>im.src=url)};
+renderList();drawFrame();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => {
+      console.warn("Offline setup could not be registered:", err);
+    });
+  });
+}
+</script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Abdalla Videos",
+  "short_name": "Abdalla Videos",
+  "description": "Offline mobile video editor",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "icons": [
+    {"src":"logo.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"logo.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}

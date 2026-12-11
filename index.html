@@ -82,11 +82,17 @@ $('ytBtn').onclick=$('ytOverlay').onclick=()=>{let u=prompt('Enter your YouTube 
 $('ttLike').onclick=()=>alert('TikTok Like: viewers must tap Like in TikTok.');$('ttOverlay').onclick=()=>{let u=prompt('Enter your TikTok profile URL (for example, https://www.tiktok.com/@yourname)');if(u)window.open(u,'_blank','noopener')};
 $('ttShare').onclick=$('ttShareOverlay').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Abdalla Videos',text:'Watch this video'});else alert('Use your phone share menu to share the exported video.')}catch(e){}};
 function prepareAudioGraph(){
- if(!window.AudioContext&&!window.webkitAudioContext)return null;
+ if(!window.AudioContext&&!window.webkitAudioContext)throw new Error('This browser does not support audio mixing. Update Chrome and try again.');
  if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;audioCtx=new AC();mixDestination=audioCtx.createMediaStreamDestination();}
  items.forEach(item=>{
   if(!item.el||!['video','audio'].includes(item.type)||item.audioNode) return;
-  try{const source=audioCtx.createMediaElementSource(item.el),gain=audioCtx.createGain();gain.gain.value=item.muted?0:1;source.connect(gain);gain.connect(audioCtx.destination);gain.connect(mixDestination);item.audioNode=source;item.audioGain=gain;}catch(err){console.warn('Audio setup failed',err)}
+  const source=audioCtx.createMediaElementSource(item.el),gain=audioCtx.createGain();
+  gain.gain.value=item.muted?0:1;
+  source.connect(gain);
+  gain.connect(audioCtx.destination);
+  gain.connect(mixDestination);
+  item.audioNode=source;
+  item.audioGain=gain;
  });
  return mixDestination;
 }
@@ -97,27 +103,100 @@ async function exportVideo(){
  if(!window.MediaRecorder||!canvas.captureStream){alert('This browser does not support video export. Try an updated Chrome browser.');return}
  exporting=true;closeDrawer();pauseAllMedia();if(raf)cancelAnimationFrame(raf);playing=false;elapsed=0;
  $('status').textContent='Loading media for export…';
+ let stream=null,rec=null,stopRequested=false;
  try{
   await Promise.all(items.filter(x=>x.type==='video').map(x=>waitForVideoData(x.el)));
   const audioMix=prepareAudioGraph();
   if(audioCtx&&audioCtx.state==='suspended')await audioCtx.resume();
   const canvasStream=canvas.captureStream(30),tracks=[...canvasStream.getVideoTracks()];
-  if(audioMix)tracks.push(...audioMix.stream.getAudioTracks());
-  const stream=new MediaStream(tracks),chunks=[];
-  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1'].find(x=>MediaRecorder.isTypeSupported(x))||'';
-  let rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});}catch(e){canvasStream.getTracks().forEach(t=>t.stop());throw new Error('Video export is unavailable in this browser.')}
-  let finished=false;const finish=()=>{if(finished)return;finished=true;try{if(rec.state!=='inactive')rec.stop()}catch(e){complete()} };
-  const complete=async()=>{try{let blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});if(!blob.size)throw new Error('No video data was recorded.');$('status').textContent='Converting to WhatsApp-compatible MP4… Keep this page open.';const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');if(!window.abdallaFFmpeg){window.abdallaFFmpeg=new FFmpeg();const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');const workerURL=await toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js','text/javascript');await window.abdallaFFmpeg.load({coreURL,wasmURL,workerURL});}const ff=window.abdallaFFmpeg;await ff.writeFile('abdalla-input.webm',new Uint8Array(await blob.arrayBuffer()));await ff.exec(['-i','abdalla-input.webm','-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest','abdalla-output.mp4']);const data=await ff.readFile('abdalla-output.mp4');const mp4=new Blob([data],{type:'video/mp4'});if(!mp4.size)throw new Error('MP4 conversion produced an empty file.');const url=URL.createObjectURL(mp4),a=document.createElement('a');a.href=url;a.download='Abdalla-Videos.mp4';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='MP4 export finished with H.264 video and AAC sound. Check Downloads.';}catch(err){console.error(err);$('status').textContent='MP4 conversion failed: '+(err.message||'Please connect to internet and try again.');alert('MP4 conversion failed. Connect to the internet and retry. '+(err.message||''));}finally{exporting=false;stream.getTracks().forEach(t=>t.stop());pauseAllMedia()}};
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec.onerror=e=>{console.error(e);$('status').textContent='Export error. Try a shorter or smaller video.';exporting=false;pauseAllMedia();stream.getTracks().forEach(t=>t.stop())};rec.onstop=complete;
-  rec.start(500);$('status').textContent='Exporting video with sound…';
+  if(!audioMix||!audioMix.stream.getAudioTracks().length)throw new Error('No audio track is available. Please use an updated Chrome browser and try again.');
+  tracks.push(...audioMix.stream.getAudioTracks());
+  stream=new MediaStream(tracks);
+  const chunks=[];
+  const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+  try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});}catch(e){throw new Error('Video recording is unavailable in this browser.')}
+  let completed=false;
+  const finish=()=>{if(stopRequested)return;stopRequested=true;try{if(rec.state!=='inactive')rec.stop()}catch(e){if(!completed){completed=true;void completeExport()}}};
+  async function completeExport(){
+   if(completed)return;
+   completed=true;
+   try{
+    const sourceMime=rec.mimeType||(chunks[0]&&chunks[0].type)||'';
+    const blob=new Blob(chunks,{type:sourceMime||'application/octet-stream'});
+    if(!blob.size)throw new Error('No video data was recorded.');
+    function downloadVideo(file,filename){
+     const url=URL.createObjectURL(file),a=document.createElement('a');
+     a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+     setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+    if(sourceMime.includes('mp4')){
+     downloadVideo(blob,'Abdalla-Videos.mp4');
+     $('status').textContent='MP4 export finished. Check your Downloads folder.';
+     return;
+    }
+    if(!sourceMime.includes('webm'))throw new Error('The browser returned an unsupported format: '+sourceMime);
+    $('status').textContent='Converting to WhatsApp-compatible MP4… Keep this page open and connected to the internet.';
+    const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+    const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');
+    if(!window.abdallaFFmpeg){
+     window.abdallaFFmpeg=new FFmpeg();
+     const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+     const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
+     const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
+     const workerURL=await toBlobURL('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js','text/javascript');
+     await window.abdallaFFmpeg.load({coreURL,wasmURL,workerURL});
+    }
+    const ff=window.abdallaFFmpeg;
+    await ff.writeFile('abdalla-input.webm',new Uint8Array(await blob.arrayBuffer()));
+    await ff.exec(['-i','abdalla-input.webm','-map','0:v:0','-map','0:a?','-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','abdalla-output.mp4']);
+    const data=await ff.readFile('abdalla-output.mp4');
+    const mp4=new Blob([data],{type:'video/mp4'});
+    if(!mp4.size)throw new Error('MP4 conversion produced an empty file.');
+    downloadVideo(mp4,'Abdalla-Videos.mp4');
+    $('status').textContent='MP4 export finished with H.264 video and AAC audio. Check Downloads.';
+   }catch(err){
+    console.error(err);
+    $('status').textContent='MP4 export failed: '+(err.message||'Please connect to the internet and try again.');
+    alert('MP4 export failed. '+(err.message||'Please connect to the internet and retry.'));
+   }finally{
+    exporting=false;
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    pauseAllMedia();
+   }
+  }
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onerror=e=>{console.error(e);$('status').textContent='Recording error. Try a shorter video or smaller files.';if(!stopRequested){stopRequested=true;try{if(rec.state!=='inactive')rec.stop()}catch(err){exporting=false;if(stream)stream.getTracks().forEach(t=>t.stop())}}};
+  rec.onstop=()=>{void completeExport()};
+  rec.start(500);
+  $('status').textContent='Exporting video with sound…';
   const t0=performance.now(),totalDuration=total();let last=-1;
-  function frame(){if(!exporting)return;const t=(performance.now()-t0)/1000;if(t>=totalDuration){drawFrame(items[items.length-1]);finish();return}
-   const f=findAt(t),item=items[f.i];if(f.i!==last){pauseAllMedia();last=f.i;current=f.i;renderList();if(item.type==='video'||item.type==='audio'){try{item.el.currentTime=Math.min(f.local,Math.max(0,(item.el.duration||duration(item))-.05));const p=item.el.play();if(p&&p.catch)p.catch(err=>console.warn('Playback blocked',err))}catch(e){console.warn(e)}}}
-   const remain=duration(item)-f.local;fadeOpacity=Math.max(0,1-Math.min(f.local/.45,remain/.45,1));drawFrame(item);
-   $('progress').style.width=(t/totalDuration*100)+'%';$('clock').textContent=fmt(t);raf=requestAnimationFrame(frame)
+  function frame(){
+   if(!exporting)return;
+   const t=(performance.now()-t0)/1000;
+   if(t>=totalDuration){drawFrame(items[items.length-1]);finish();return}
+   const f=findAt(t),item=items[f.i];
+   if(f.i!==last){
+    pauseAllMedia();last=f.i;current=f.i;renderList();
+    if(item.type==='video'||item.type==='audio'){
+     try{
+      item.el.currentTime=Math.min(f.local,Math.max(0,(item.el.duration||duration(item))-.05));
+      const p=item.el.play();if(p&&p.catch)p.catch(err=>console.warn('Playback blocked',err));
+     }catch(e){console.warn(e)}
+    }
+   }
+   const remain=duration(item)-f.local;
+   fadeOpacity=Math.max(0,1-Math.min(f.local/.45,remain/.45,1));
+   drawFrame(item);
+   $('progress').style.width=(t/totalDuration*100)+'%';
+   $('clock').textContent=fmt(t);
+   raf=requestAnimationFrame(frame);
   }
   raf=requestAnimationFrame(frame);
- }catch(err){console.error(err);$('status').textContent=err.message||'Could not export this video.';alert(err.message||'Could not export this video.');exporting=false}
+ }catch(err){
+  console.error(err);$('status').textContent=err.message||'Could not export this video.';
+  alert(err.message||'Could not export this video.');
+  exporting=false;if(stream)stream.getTracks().forEach(t=>t.stop());pauseAllMedia();
+ }
 }
 $('menuSave').onclick=$('saveVisible').onclick=exportVideo;
 $('menuSave').disabled=true;

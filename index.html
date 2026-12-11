@@ -26,7 +26,7 @@
 <div class="preview-wrap">
 <div class="screen" id="screen"><canvas id="stage" width="1280" height="720"></canvas><div class="empty" id="empty"><b>Your preview is ready</b>Add videos, pictures or audio to begin.</div><div class="badge" id="badge"><img src="logo.png" alt=""><span id="badgeText">Abdalla Videos</span></div><div class="social-overlay" id="socialOverlay"><button id="ytOverlay">▶ YouTube Subscribe</button><button id="ttOverlay">♪ TikTok Follow</button><button id="ttShareOverlay">↗ Share</button></div><div class="lower" id="lower"><div class="nm" id="nmText">Sheikh Abdalla Uzairu Ssembatya</div><div class="org" id="orgText">🇺🇬 Al Ummah Islamic Daawa Association Uganda</div><div class="contact" id="contactText">+256 731 797 444</div></div></div>
 <div class="progress"><span id="progress"></span></div>
-<div class="controls"><button id="playBtn" class="primary">▶ Play</button><button id="stopBtn">■ Stop</button><button id="muteBtn">🔊 Clip audio: On</button><button id="saveVisible" class="primary" disabled>⬇ Save Video</button><span id="clock" style="margin-left:auto;color:#bdc8d8;font-size:12px">00:00</span></div>
+<div class="controls"><button id="playBtn" class="primary">▶ Play</button><button id="stopBtn">■ Stop</button><button id="muteBtn">🔊 Clip audio: On</button><label style="font-size:12px;color:#bdc8d8">Platform <select id="platformSelect" style="background:#17263a;color:white;border:1px solid #40516a;border-radius:8px;padding:8px"><option value="youtube">YouTube (16:9)</option><option value="tiktok">TikTok (9:16)</option></select></label><label style="font-size:12px;color:#bdc8d8">MP4 size <select id="qualitySelect" style="background:#17263a;color:white;border:1px solid #40516a;border-radius:8px;padding:8px"><option value="low">Low · 360p</option><option value="medium" selected>Standard · 480p</option><option value="high">HD · 720p</option></select></label><button id="saveVisible" class="primary" disabled>⬇ Save MP4</button><span id="clock" style="margin-left:auto;color:#bdc8d8;font-size:12px">00:00</span></div>
 <div class="social"><button id="ytBtn">▶ YouTube Subscribe</button><button id="ttLike">♥ TikTok Like</button><button id="ttShare">↗ TikTok Share</button></div>
 <div class="status" id="status">Ready. Add media to create your sequence.</div>
 </div>
@@ -40,7 +40,7 @@
 <div class="drawer" id="drawer"><div class="shade" id="closeShade"></div><nav class="drawerbox"><h2>Abdalla Videos</h2><div class="menu">
 <button id="menuAdd">＋ Add media <span>Choose videos, pictures and audio files</span></button>
 <button id="menuLower">✎ Edit lower third messages <span>Name, organization and contact</span></button>
-<button id="menuSave">⬇ Save video <span>Export as WhatsApp-compatible MP4 (H.264 + AAC)</span></button>
+<button id="menuSave">⬇ Save video <span>Export YouTube or TikTok MP4 (H.264 + AAC)</span></button>
 <button id="menuBadge">◈ Customize badge <span>Change badge and organization name</span></button>
 <button id="menuHelp">ⓘ Help / APK notes <span>How to install and build this app</span></button>
 </div><p class="notice">Your media stays on your device. This page works offline after it is saved locally; export support depends on your browser.</p><button id="closeDrawer" class="wide">Close menu</button></nav></div>
@@ -77,7 +77,7 @@ $('addTop').onclick=$('menuAdd').onclick=()=>$('files').click();$('files').oncha
 function apply(){ $('badgeText').textContent=$('badgeInput').value||'Abdalla Videos';$('orgText').textContent='🇺🇬 '+($('orgInput').value||'Al Ummah Islamic Daawa Association Uganda');drawFrame()}
 $('applySettings').onclick=apply;$('menuBadge').onclick=()=>{closeDrawer();$('badgeInput').focus()};
 $('menuLower').onclick=()=>{closeDrawer();let n=prompt('Name', $('nmText').textContent);if(n!==null)$('nmText').textContent=n;let o=prompt('Organization', $('orgText').textContent.replace(/^🇺🇬\s*/,''));if(o!==null)$('orgText').textContent='🇺🇬 '+o;let c=prompt('Contact', $('contactText').textContent);if(c!==null)$('contactText').textContent=c;drawFrame()};
-$('menuHelp').onclick=()=>{closeDrawer();alert('To use: add media, drag clips to reorder, tap Edit to select a clip, use Clip audio to mute/unmute a video, then Save video. Keep logo.png beside this HTML. For an APK, we will package this project with a WebView wrapper after uploading it to GitHub. MP4 export uses an online conversion engine the first time; connect to the internet while exporting. The video itself is processed in your browser.')};
+$('menuHelp').onclick=()=>{closeDrawer();alert('To use: add media, drag clips to reorder, choose YouTube (16:9) or TikTok (9:16), choose Low 360p, Standard 480p or HD 720p, then tap Save MP4. Keep logo.png beside this HTML. MP4 conversion needs internet and enough free memory. Export uses H.264 video and AAC audio.')};
 $('ytBtn').onclick=$('ytOverlay').onclick=()=>{let u=prompt('Enter your YouTube channel URL (for example, https://youtube.com/@yourchannel)');if(u)window.open(u,'_blank','noopener')};
 $('ttLike').onclick=()=>alert('TikTok Like: viewers must tap Like in TikTok.');$('ttOverlay').onclick=()=>{let u=prompt('Enter your TikTok profile URL (for example, https://www.tiktok.com/@yourname)');if(u)window.open(u,'_blank','noopener')};
 $('ttShare').onclick=$('ttShareOverlay').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Abdalla Videos',text:'Watch this video'});else alert('Use your phone share menu to share the exported video.')}catch(e){}};
@@ -129,13 +129,8 @@ async function exportVideo(){
      a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
      setTimeout(()=>URL.revokeObjectURL(url),60000);
     }
-    if(sourceMime.includes('mp4')){
-     downloadVideo(blob,'Abdalla-Videos.mp4');
-     $('status').textContent='MP4 export finished. Check your Downloads folder.';
-     return;
-    }
-    if(!sourceMime.includes('webm'))throw new Error('The browser returned an unsupported format: '+sourceMime);
-    $('status').textContent='Converting to WhatsApp-compatible MP4… Keep this page open and connected to the internet.';
+    if(!sourceMime.includes('webm')&&!sourceMime.includes('mp4'))throw new Error('The browser returned an unsupported format: '+sourceMime);
+    $('status').textContent='Preparing YouTube/TikTok MP4… Keep this page open and connected to the internet.';
     const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
     const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');
     if(!window.abdallaFFmpeg){
@@ -147,13 +142,17 @@ async function exportVideo(){
      await window.abdallaFFmpeg.load({coreURL,wasmURL,workerURL});
     }
     const ff=window.abdallaFFmpeg;
-    await ff.writeFile('abdalla-input.webm',new Uint8Array(await blob.arrayBuffer()));
-    await ff.exec(['-i','abdalla-input.webm','-map','0:v:0','-map','0:a?','-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','abdalla-output.mp4']);
+    const platform=$('platformSelect').value,quality=$('qualitySelect').value;
+    const dimensions=platform==='tiktok'?({low:[360,640],medium:[480,854],high:[720,1280]}[quality]):({low:[640,360],medium:[854,480],high:[1280,720]}[quality]);
+    const [outW,outH]=dimensions;
+    const inputName=sourceMime.includes('mp4')?'abdalla-input.mp4':'abdalla-input.webm';
+    await ff.writeFile(inputName,new Uint8Array(await blob.arrayBuffer()));
+    await ff.exec(['-i',inputName,'-map','0:v:0','-map','0:a?','-vf',`scale=${outW}:${outH}:force_original_aspect_ratio=decrease,pad=${outW}:${outH}:(ow-iw)/2:(oh-ih)/2,setsar=1`,'-c:v','libx264','-preset','ultrafast','-crf',quality==='low'?'30':quality==='medium'?'27':'24','-pix_fmt','yuv420p','-r','30','-c:a','aac','-b:a','128k','-movflags','+faststart','abdalla-output.mp4']);
     const data=await ff.readFile('abdalla-output.mp4');
     const mp4=new Blob([data],{type:'video/mp4'});
     if(!mp4.size)throw new Error('MP4 conversion produced an empty file.');
-    downloadVideo(mp4,'Abdalla-Videos.mp4');
-    $('status').textContent='MP4 export finished with H.264 video and AAC audio. Check Downloads.';
+    downloadVideo(mp4,`Abdalla-Videos-${platform}-${outW}x${outH}.mp4`);
+    $('status').textContent=`MP4 ready: ${platform==='tiktok'?'TikTok vertical':'YouTube widescreen'} · ${outW}×${outH} · H.264 + AAC. Check Downloads.`;
    }catch(err){
     console.error(err);
     $('status').textContent='MP4 export failed: '+(err.message||'Please connect to the internet and try again.');
